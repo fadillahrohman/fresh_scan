@@ -4,16 +4,18 @@ class AppColors {
   AppColors._();
 
   // Background & Surface
-  static const Color background = Color(0xFFFAF8F2);
+  static const Color background = Color.fromARGB(255, 255, 255, 255);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
   static const Color surfaceCream = Color(0xFFF3EFE6);
   static const Color surfaceYellowSoft = Color(0xFFFBF3D5);
 
-  // Brand Green
-  static const Color primaryGreen = Color(0xFF4D7E2A);
+  // Green
+  static const Color primaryGreen = Color(0xFF00BF63);
   static const Color darkGreen = Color(0xFF2B5419);
   static const Color bannerGreen = Color(0xFF558B2F);
   static const Color lightGreenAccent = Color(0xFFA5D66F);
+
+  static const Color yellowBanana = Color(0xFFF8E314);
 
   // Status Indicators
   static const Color freshGreen = Color(0xFF4CAF50);

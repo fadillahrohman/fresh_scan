@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_image_urls.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../bloc/auth_bloc.dart';
-import '../bloc/auth_event.dart';
-import 'login_page.dart';
-import '../components/fruit_category_card.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../auth/presentation/components/bottom_nav_bar.dart';
+import '../../../auth/presentation/pages/settings_page.dart';
+import '../components/poker_fruit_carousel.dart';
 import '../components/recent_activity_tile.dart';
-import '../components/scan_hero_banner.dart';
+import '../components/scan_hero_section.dart';
+import 'history_page.dart';
 import 'scan_result_page.dart';
 import 'scanner_page.dart';
 
@@ -20,14 +23,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _selectedIndex = 0;
+  int _currentIndex = 0;
 
-  void _openScanner() {
+  void _openScanner(BuildContext context) {
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const ScannerPage()));
   }
 
-  void _openSampleResult() {
+  void _openScanResult(BuildContext context) {
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const ScanResultPage()));
   }
@@ -35,186 +38,136 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: _selectedIndex == 0
-            ? _buildBerandaContent()
-            : _buildPlaceholderTab(),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: AppColors.surfaceWhite,
-        selectedItemColor: AppColors.primaryGreen,
-        unselectedItemColor: AppColors.textSecondary,
-        selectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-        unselectedLabelStyle: const TextStyle(fontSize: 12),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            label: 'Beranda',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.history_rounded),
-            label: 'Riwayat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.info_outline_rounded),
-            label: 'Info',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            label: 'Profil',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBerandaContent() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: const Color(0xFFFAFAFA),
+      extendBody: true,
+      body: IndexedStack(
+        index: _currentIndex,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hai, Fruit Lover! 👋',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Yuk, cek kesegaran buahmu.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.notifications_rounded,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          ScanHeroBanner(onStartScan: _openScanner),
-          const SizedBox(height: 22),
-          const Row(
-            children: [
-              Icon(Icons.eco_rounded, size: 18, color: AppColors.primaryGreen),
-              SizedBox(width: 6),
-              Text(
-                'Buah yang bisa dipindai',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              FruitCategoryCard(
-                name: 'Apel',
-                imageUrl: AppImageUrls.apple,
-                onTap: _openScanner,
-              ),
-              const SizedBox(width: 12),
-              FruitCategoryCard(
-                name: 'Jeruk',
-                imageUrl: AppImageUrls.orange,
-                onTap: _openScanner,
-              ),
-              const SizedBox(width: 12),
-              FruitCategoryCard(
-                name: 'Pisang',
-                imageUrl: AppImageUrls.banana,
-                onTap: _openScanner,
-              ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Aktivitas terakhir',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              GestureDetector(
-                onTap: () => setState(() => _selectedIndex = 1),
-                child: const Text(
-                  'Lihat semua >',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          RecentActivityTile(
-            title: 'Apel • Kurang Segar',
-            timestamp: 'Hari ini, 14:32',
-            imageUrl: AppImageUrls.apple,
-            onTap: _openSampleResult,
-          ),
+          _buildBerandaContent(context),
+          const HistoryPage(),
+          const SettingsPage(),
         ],
+      ),
+      bottomNavigationBar: BottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
       ),
     );
   }
 
-  Widget _buildPlaceholderTab() {
-    if (_selectedIndex == 3) {
-      return Center(
-        child: ElevatedButton.icon(
-          onPressed: () {
-            context.read<AuthBloc>().add(LogoutRequested());
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => const LoginPage()),
-            );
-          },
-          icon: const Icon(Icons.logout_rounded),
-          label: const Text('Keluar Akun'),
+  Widget _buildBerandaContent(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          right: 0,
+          child: Image.asset(
+            AppAssets.greenWaveShape2,
+            width: 155,
+            fit: BoxFit.contain,
+          ),
         ),
-      );
-    }
+        SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 110),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) {
+                    String firstName = 'Peeps!';
+                    if (state is AuthAuthenticated &&
+                        state.user.displayName != null &&
+                        state.user.displayName!.trim().isNotEmpty) {
+                      firstName = state.user.displayName!
+                          .trim()
+                          .split(' ')
+                          .first;
+                    }
 
-    final titles = ['', 'Riwayat Pemindaian', 'Informasi & Aturan Pakar'];
-    return Center(
-      child: Text(
-        titles[_selectedIndex],
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppColors.darkGreen,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Hai, $firstName 👋',
+                          style: GoogleFonts.poppins(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1A1A1A),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Yuk, cek kesegaran buahmu.',
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF1A1A1A),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
+                ScanHeroSection(onStartScan: () => _openScanner(context)),
+                const SizedBox(height: 20),
+                Text.rich(
+                  TextSpan(
+                    text: 'Buah yang bisa di-',
+                    style: GoogleFonts.poppins(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF1A1A1A),
+                    ),
+                    children: const [
+                      TextSpan(
+                        text: 'scan',
+                        style: TextStyle(fontStyle: FontStyle.italic),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const PokerFruitCarousel(),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Aktivitas terakhir',
+                      style: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF1A1A1A),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => setState(() => _currentIndex = 1),
+                      child: Text(
+                        'Lihat semua >',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1A1A1A),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                RecentActivityTile(
+                  title: 'Jeruk • Kurang Segar',
+                  timestamp: 'Hari ini, 14:32',
+                  imageUrl: AppImageUrls.orange,
+                  onTap: () => _openScanResult(context),
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

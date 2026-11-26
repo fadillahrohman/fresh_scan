@@ -41,6 +41,11 @@ dependencies:
   dartz: ^0.10.1
   equatable: ^3.0.0
   get_it: ^9.3.0
+  google_fonts: ^9.0.0
+  url_launcher: ^6.3.3
+  audioplayers: ^6.1.0
+  camera: ^0.12.2
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -52,6 +57,15 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/logo/fresh_scan.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FAFAFA"
+  adaptive_icon_foreground: "assets/logo/fresh_scan.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -63,6 +77,14 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/icons/
+    - assets/illustrations/
+    - assets/logo/
+    - assets/shapes/
+    - assets/cards/
+    - assets/sounds/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

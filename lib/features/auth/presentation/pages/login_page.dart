@@ -1,144 +1,179 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/components/fresho_logo.dart';
-import '../../../../core/components/fresho_network_image.dart';
-import '../../../../core/components/primary_pill_button.dart';
-import '../../../../core/constants/app_image_urls.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../core/constants/app_assets.dart';
 import 'home_page.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../components/google_sign_in_button.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
-  void _goToHome(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const HomePage()),
-    );
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  static const String _privacyUrl = 'https://policies.google.com/privacy';
+
+  late final TapGestureRecognizer _termsRecognizer;
+  late final TapGestureRecognizer _privacyRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsRecognizer = TapGestureRecognizer()..onTap = _openGooglePolicy;
+    _privacyRecognizer = TapGestureRecognizer()..onTap = _openGooglePolicy;
+  }
+
+  @override
+  void dispose() {
+    _termsRecognizer.dispose();
+    _privacyRecognizer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openGooglePolicy() async {
+    final uri = Uri.parse(_privacyUrl);
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal membuka tautan Kebijakan Privasi.'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: BlocConsumer<AuthBloc, AuthState>(
-          listener: (context, state) {
-            if (state is AuthAuthenticated) {
-              _goToHome(context);
-            } else if (state is AuthError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.rottenRed,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            final isLoading = state is AuthLoading;
+    const brandGreen = Color(0xFF00B159);
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Column(
-                children: [
-                  const SizedBox(height: 12),
-                  const FreshoLogo(),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Cek kesegaran,\nlebih yakin!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28,
-                      height: 1.2,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Pindai buahmu dan temukan\nkondisinya dalam hitungan detik.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.45,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const Spacer(),
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 240,
-                        height: 240,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceCream,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const FreshoNetworkImage(
-                        imageUrl: AppImageUrls.loginHeroFruits,
-                        width: 230,
-                        height: 230,
-                        borderRadius: 115,
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  PrimaryPillButton(
-                    label: 'Lanjutkan dengan Google',
-                    isLoading: isLoading,
-                    leadingIcon: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surfaceWhite,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'G',
-                        style: TextStyle(
-                          color: AppColors.primaryGreen,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    onPressed: () {
-                      context.read<AuthBloc>().add(GoogleSignInRequested());
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  // Tombol preview cepat untuk menguji UI tanpa menunggu OAuth
-                  TextButton(
-                    onPressed: () => _goToHome(context),
-                    child: const Text(
-                      'Masuk sebagai Tamu (Preview UI)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primaryGreen,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Dengan melanjutkan, kamu menyetujui\nSyarat & Ketentuan dan Kebijakan Privasi kami.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.4,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAFAFA),
+      body: BlocConsumer<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthAuthenticated) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => const HomePage()),
+            );
+          } else if (state is AuthError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: const Color(0xFFE04F4F),
               ),
             );
-          },
-        ),
+          }
+        },
+        builder: (context, state) {
+          final isLoading = state is AuthLoading;
+
+          return Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Image.asset(
+                  AppAssets.greenWaveShape,
+                  width: double.infinity,
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 24),
+                      Image.asset(
+                        AppAssets.freshScanLogo,
+                        height: 200,
+                        fit: BoxFit.contain,
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      Text(
+                        'Scan apel, jeruk, dan pisang. \n  Yuk, cek masih fresh atau nggak!',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          height: 1.45,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF1A1A1A),
+                        ),
+                      ),  
+
+                      const Spacer(),
+
+                      Image.asset(
+                        AppAssets.loginPageIllustration,
+                        width: 350,
+                        fit: BoxFit.contain,
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      GoogleSignInButton(
+                        isLoading: isLoading,
+                        onPressed: () {
+                          context.read<AuthBloc>().add(GoogleSignInRequested());
+                        },
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      Text.rich(
+                        TextSpan(
+                          text: 'Dengan melanjutkan, kamu menyetujui\n',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            height: 1.5,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF333333),
+                          ),
+
+                          children: [
+                            TextSpan(
+                              text: 'Syarat & Ketentuan',
+                              recognizer: _termsRecognizer,
+                              style: const TextStyle(
+                                color: brandGreen,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const TextSpan(text: ' dan '),
+                            TextSpan(
+                              text: 'Kebijakan Privasi',
+                              recognizer: _privacyRecognizer,
+                              style: const TextStyle(
+                                color: brandGreen,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const TextSpan(text: ' Google.'),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: 64),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
