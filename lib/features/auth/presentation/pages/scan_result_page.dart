@@ -56,13 +56,11 @@ class _ScanResultPageState extends State<ScanResultPage>
   void initState() {
     super.initState();
 
-    // Garis scan naik-turun saat pemindaian
     _scanLineController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..repeat(reverse: true);
 
-    // Bounce kartu foto
     _bounceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 750),
@@ -71,7 +69,6 @@ class _ScanResultPageState extends State<ScanResultPage>
       CurvedAnimation(parent: _bounceController, curve: Curves.elasticOut),
     );
 
-    // Pop-in badge, nama buah, ilustrasi label
     _revealController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 450),
@@ -81,7 +78,6 @@ class _ScanResultPageState extends State<ScanResultPage>
       curve: Curves.easeOutBack,
     );
 
-    // Bar kondisi & hitungan persentase
     _metricsController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
@@ -108,9 +104,7 @@ class _ScanResultPageState extends State<ScanResultPage>
     try {
       final assetPath = AppAssets.bubblePop.replaceFirst('assets/', '');
       await _audioPlayer.play(AssetSource(assetPath));
-    } catch (_) {
-      // Abaikan error audio agar animasi UI tetap berjalan
-    }
+    } catch (_) {}
   }
 
   Future<void> _runResultSequence() async {
@@ -144,9 +138,9 @@ class _ScanResultPageState extends State<ScanResultPage>
   }
 
   void _onRescan() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const ScannerPage()),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const ScannerPage()));
   }
 
   void _onSeeRecommendation() {
