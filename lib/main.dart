@@ -25,7 +25,7 @@ class FreshoApp extends StatelessWidget {
       create: (_) => di.sl<AuthBloc>(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'FRESHO',
+        title: 'FRESH SCAN',
         theme: AppTheme.lightTheme,
         home: const LoginPage(),
       ),

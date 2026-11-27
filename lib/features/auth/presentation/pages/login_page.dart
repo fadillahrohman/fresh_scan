@@ -56,7 +56,6 @@ class _LoginPageState extends State<LoginPage> {
     const brandGreen = Color(0xFF00B159);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthAuthenticated) {

@@ -4,7 +4,7 @@ class AppColors {
   AppColors._();
 
   // Background & Surface
-  static const Color background = Color.fromARGB(255, 255, 255, 255);
+  static const Color background = Color(0xFFE1FFF0);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
   static const Color surfaceCream = Color(0xFFF3EFE6);
   static const Color surfaceYellowSoft = Color(0xFFFBF3D5);

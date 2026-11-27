@@ -194,9 +194,9 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
   }
 
   void _navigateToResult(String imagePath) {
-    // The photo path is stored in `imagePath` and is ready to be sent to ScanResultPage / ScanBloc
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const ScanResultPage()));
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ScanResultPage(imagePath: imagePath)),
+    );
   }
 
   @override

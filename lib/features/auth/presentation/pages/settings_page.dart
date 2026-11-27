@@ -22,7 +22,6 @@ class SettingsPage extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
         body: SafeArea(
           bottom: false,
           child: Padding(
@@ -40,7 +39,6 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                // Kartu profil akun Google yang sedang login
                 BlocBuilder<AuthBloc, AuthState>(
                   builder: (context, state) {
                     String displayName = 'Pengguna Fresh Scan';
@@ -119,7 +117,6 @@ class SettingsPage extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                // Tombol Keluar Akun
                 SizedBox(
                   width: double.infinity,
                   height: 52,
