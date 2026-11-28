@@ -42,7 +42,7 @@ class HistoryPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               RecentActivityTile(
-                title: 'Jeruk • Kurang Segar',
+                title: 'Jeruk • Segar',
                 timestamp: 'Hari ini, 14:32',
                 imageUrl: AppImageUrls.orange,
                 onTap: () => _openScanResult(context),

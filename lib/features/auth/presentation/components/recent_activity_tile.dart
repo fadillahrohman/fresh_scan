@@ -43,7 +43,7 @@ class RecentActivityTile extends StatelessWidget {
                         width: 64,
                         height: 52,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Image.asset(
+                        errorBuilder:  (_, _, _) => Image.asset(
                           AppAssets.cardOrang,
                           width: 64,
                           height: 52,
