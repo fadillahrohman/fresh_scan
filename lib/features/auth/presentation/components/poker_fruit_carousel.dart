@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/services/app_sound_service.dart';
 import '../../../../core/constants/app_assets.dart';
 
 class _FruitCardItem {
@@ -43,15 +44,7 @@ class _PokerFruitCarouselState extends State<PokerFruitCarousel> {
   }
 
   Future<void> _playPop() async {
-    try {
-      await _player.stop();
-
-      await _player.play(
-        AssetSource(AppAssets.bubblePop.replaceFirst('assets/', '')),
-      );
-    } catch (e) {
-      debugPrint('Failed to play Bubble Pop: $e');
-    }
+    await AppSoundService.instance.play(AppAssets.bubblePop);
   }
 
   void _onCardTap() {

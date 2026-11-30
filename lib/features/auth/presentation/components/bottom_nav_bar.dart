@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/app_sound_service.dart';
 import '../../../../core/constants/app_assets.dart';
 
 class BottomNavBar extends StatefulWidget {
@@ -34,14 +35,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   }
 
   Future<void> _playPop() async {
-    try {
-      await _player.stop();
-      await _player.play(
-        AssetSource(AppAssets.bubblePop06.replaceFirst('assets/', '')),
-      );
-    } catch (e) {
-      debugPrint('Failed to play Bubble Pop 06: $e');
-    }
+    await AppSoundService.instance.play(AppAssets.bubblePop06);
   }
 
   void _handleTap(int index) {
@@ -62,18 +56,13 @@ class _BottomNavBarState extends State<BottomNavBar> {
       side: const BorderSide(color: Color(0xFF1A1A1A), width: 1.5),
     );
 
-    // Navigasi 3 tombol punya inset bawah besar (~48dp), sedangkan
-    // navigasi gesture hanya ~0-24dp. Padding bawah disesuaikan agar seimbang.
     final bottomInset = MediaQuery.of(context).viewPadding.bottom;
     final hasSystemButtons = bottomInset > 24;
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.only(
-          top: 14, // jarak ke konten di atas bar
-          bottom: hasSystemButtons ? 8 : 14,
-        ),
+        padding: EdgeInsets.only(top: 14, bottom: hasSystemButtons ? 8 : 14),
         child: Center(
           heightFactor: 1,
           child: SizedBox(
@@ -147,26 +136,34 @@ class _BounceItemState extends State<_BounceItem>
 
     _scale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 1.25)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(
+          begin: 1.0,
+          end: 1.25,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.25, end: 1.0)
-            .chain(CurveTween(curve: Curves.elasticOut)),
+        tween: Tween(
+          begin: 1.25,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.elasticOut)),
         weight: 75,
       ),
     ]).animate(_controller);
 
     _lift = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 0.0, end: -6.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween(
+          begin: 0.0,
+          end: -6.0,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 25,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: -6.0, end: 0.0)
-            .chain(CurveTween(curve: Curves.bounceOut)),
+        tween: Tween(
+          begin: -6.0,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.bounceOut)),
         weight: 75,
       ),
     ]).animate(_controller);
