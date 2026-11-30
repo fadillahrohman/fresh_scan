@@ -5,15 +5,32 @@ import '../../../../core/theme/app_colors.dart';
 
 class ScanSecondaryActions extends StatelessWidget {
   final bool isSaved;
+  final bool isSaving;
   final VoidCallback onSave;
   final VoidCallback onRescan;
 
   const ScanSecondaryActions({
     super.key,
     required this.isSaved,
+    this.isSaving = false,
     required this.onSave,
     required this.onRescan,
   });
+
+  Widget _saveIcon() {
+    if (isSaving) {
+      return const SizedBox(
+        width: 22,
+        height: 22,
+        child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white),
+      );
+    }
+    return Icon(
+      isSaved ? Icons.bookmark_added_rounded : Icons.bookmark_rounded,
+      size: 30,
+      color: Colors.white,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +38,9 @@ class ScanSecondaryActions extends StatelessWidget {
       children: [
         Expanded(
           child: _PillActionButton(
-            label: isSaved ? 'Tersimpan' : 'Simpan',
-              
-            onPressed: onSave,
-            icon: Icon(
-              isSaved ? Icons.bookmark_added_rounded : Icons.bookmark_rounded,
-              size: 30,
-              color: Colors.white,
-            ),
+            label: isSaving ? 'Menyimpan…' : (isSaved ? 'Tersimpan' : 'Simpan'),
+            onPressed: isSaving || isSaved ? null : onSave,
+            icon: _saveIcon(),
           ),
         ),
         const SizedBox(width: 14),
@@ -58,7 +70,7 @@ class ScanSecondaryActions extends StatelessWidget {
 class _PillActionButton extends StatelessWidget {
   final String label;
   final Widget icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   const _PillActionButton({
     required this.label,
@@ -89,6 +101,11 @@ class _PillActionButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryGreen,
           foregroundColor: Colors.white,
+          // Saving / saved: keep the green look but without the tap ripple.
+          disabledBackgroundColor: AppColors.primaryGreen.withValues(
+            alpha: 0.75,
+          ),
+          disabledForegroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           shape: RoundedRectangleBorder(

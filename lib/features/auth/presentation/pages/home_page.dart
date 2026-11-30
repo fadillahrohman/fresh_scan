@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/components/state_views.dart';
 import '../../../../core/constants/app_assets.dart';
-import '../../../../core/constants/app_image_urls.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../auth/presentation/components/bottom_nav_bar.dart';
 import '../../../auth/presentation/pages/settings_page.dart';
+import '../../../scan/presentation/bloc/history_bloc.dart';
+import '../../../scan/presentation/bloc/history_event.dart';
+import '../../../scan/presentation/bloc/history_state.dart';
+import '../../../scan/presentation/components/history_record_tile.dart';
 import '../components/poker_fruit_carousel.dart';
-import '../components/recent_activity_tile.dart';
 import '../components/scan_hero_section.dart';
+import '../utils/current_user_id.dart';
 import 'history_page.dart';
-import 'scan_result_page.dart';
 import 'scanner_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -25,14 +28,22 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
+  /// How many saved scans the home page shows under "Aktivitas terakhir".
+  static const int _recentCount = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
+  void _loadHistory() {
+    context.read<HistoryBloc>().add(HistoryRequested(context.currentUserId));
+  }
+
   void _openScanner(BuildContext context) {
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const ScannerPage()));
-  }
-
-  void _openScanResult(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const ScanResultPage()));
   }
 
   @override
@@ -51,6 +62,36 @@ class _HomePageState extends State<HomePage> {
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
       ),
+    );
+  }
+
+  Widget _buildRecentActivity(HistoryState state) {
+    if (state is HistoryError) {
+      return StateMessageCard.error(
+        title: 'Aktivitas gagal dimuat',
+        message: state.message,
+        onAction: _loadHistory,
+      );
+    }
+    if (state is! HistoryLoaded) return const SkeletonTile();
+
+    if (state.records.isEmpty) {
+      return const StateMessageCard(
+        icon: Icons.eco_rounded,
+        title: 'Belum ada aktivitas',
+        message:
+            'Scan buah pertamamu, lalu simpan hasilnya agar muncul di sini.',
+      );
+    }
+
+    final recent = state.records.take(_recentCount).toList();
+    return Column(
+      children: [
+        for (var i = 0; i < recent.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          HistoryRecordTile(record: recent[i]),
+        ],
+      ],
     );
   }
 
@@ -156,11 +197,8 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                RecentActivityTile(
-                  title: 'Jeruk • Segar',
-                  timestamp: 'Hari ini, 14:32',
-                  imageUrl: AppImageUrls.orange,
-                  onTap: () => _openScanResult(context),
+                BlocBuilder<HistoryBloc, HistoryState>(
+                  builder: (context, state) => _buildRecentActivity(state),
                 ),
               ],
             ),

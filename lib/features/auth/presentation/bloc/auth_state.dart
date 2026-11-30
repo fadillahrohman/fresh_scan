@@ -13,6 +13,9 @@ final class AuthInitial extends AuthState {}
 
 final class AuthLoading extends AuthState {}
 
+/// The startup check found no saved session.
+final class AuthUnauthenticated extends AuthState {}
+
 final class AuthAuthenticated extends AuthState {
   final UserEntity user;
   const AuthAuthenticated(this.user);

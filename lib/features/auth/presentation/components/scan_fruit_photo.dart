@@ -20,7 +20,15 @@ class ScanFruitPhoto extends StatelessWidget {
     if (path != null && path.isNotEmpty) {
       final file = File(path);
       if (file.existsSync()) {
-        return Image.file(file, fit: BoxFit.cover);
+        return Image.file(
+          file,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => FreshoNetworkImage(
+            imageUrl: fallbackImageUrl,
+            borderRadius: 0,
+            fit: BoxFit.cover,
+          ),
+        );
       }
     }
     return FreshoNetworkImage(

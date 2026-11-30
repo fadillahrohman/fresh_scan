@@ -6,6 +6,7 @@ import '../models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
   Future<UserModel> signInWithGoogle();
+  UserModel? getCurrentUser();
   Future<void> signOut();
 }
 
@@ -54,6 +55,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     } catch (e) {
       throw ServerException('Failed to log in with Google: $e');
     }
+  }
+
+  @override
+  UserModel? getCurrentUser() {
+    final user = firebaseAuth.currentUser;
+    return user == null ? null : UserModel.fromFirebaseUser(user);
   }
 
   @override
