@@ -7,11 +7,8 @@ abstract class ScanHistoryRepository {
   /// Newest first.
   Future<Either<Failure, List<ScanRecord>>> getHistory(String userId);
 
-  /// Returns the stored record (its image is copied to app storage).
-  Future<Either<Failure, ScanRecord>> saveScan(
-    String userId,
-    ScanRecord record,
-  );
+  /// Saves the classify result behind [scanToken] ("Simpan" button).
+  Future<Either<Failure, ScanRecord>> saveScan(String userId, String scanToken);
 
   Future<Either<Failure, void>> deleteScan(String userId, String recordId);
 }

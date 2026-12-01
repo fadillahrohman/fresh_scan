@@ -19,7 +19,7 @@ class SaveScanBloc extends Bloc<SaveScanEvent, SaveScanState> {
     if (state is SaveScanInProgress || state is SaveScanSuccess) return;
     emit(SaveScanInProgress());
     final result = await saveScan(
-      SaveScanParams(userId: event.userId, record: event.record),
+      SaveScanParams(userId: event.userId, scanToken: event.scanToken),
     );
     result.fold(
       (failure) => emit(SaveScanFailure(failure.message)),

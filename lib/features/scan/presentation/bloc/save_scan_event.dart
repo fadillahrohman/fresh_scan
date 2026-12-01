@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../../domain/entities/scan_record.dart';
-
 sealed class SaveScanEvent extends Equatable {
   const SaveScanEvent();
 
@@ -11,10 +9,10 @@ sealed class SaveScanEvent extends Equatable {
 
 final class SaveScanRequested extends SaveScanEvent {
   final String userId;
-  final ScanRecord record;
+  final String scanToken;
 
-  const SaveScanRequested({required this.userId, required this.record});
+  const SaveScanRequested({required this.userId, required this.scanToken});
 
   @override
-  List<Object?> get props => [userId, record];
+  List<Object?> get props => [userId, scanToken];
 }

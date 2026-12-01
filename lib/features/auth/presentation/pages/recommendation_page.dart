@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/freshness_label.dart';
+import '../../../../injection_container.dart';
+import '../../../scan/presentation/bloc/feedback_bloc.dart';
+import '../../../scan/presentation/bloc/feedback_event.dart';
+import '../../../scan/presentation/bloc/feedback_state.dart';
+import '../utils/current_user_id.dart';
 
 class RecommendationPage extends StatefulWidget {
   final String fruitName;
@@ -11,6 +18,18 @@ class RecommendationPage extends StatefulWidget {
   final List<String> triggeredRules;
   final String? reasoningNote;
 
+  /// From `/api/fruits` data in the scan result; the built-in guide is used
+  /// when null.
+  final String? freshTraits;
+  final String? storageTips;
+
+  /// Server id of the saved scan, needed to send a correction.
+  final String? scanId;
+
+  /// Saves the scan when the user reports a wrong result before pressing
+  /// "Simpan". Returns the new scan id, or null if saving failed.
+  final Future<String?> Function()? ensureSaved;
+
   const RecommendationPage({
     super.key,
     this.fruitName = 'Apel',
@@ -18,6 +37,10 @@ class RecommendationPage extends StatefulWidget {
     this.recommendation,
     this.triggeredRules = const ['R2', 'R6'],
     this.reasoningNote,
+    this.freshTraits,
+    this.storageTips,
+    this.scanId,
+    this.ensureSaved,
   });
 
   @override
@@ -25,7 +48,58 @@ class RecommendationPage extends StatefulWidget {
 }
 
 class _RecommendationPageState extends State<RecommendationPage> {
-  bool _feedbackSubmitted = false;
+  final FeedbackBloc _feedbackBloc = sl<FeedbackBloc>();
+  late String? _scanId = widget.scanId;
+
+  /// True while the scan is being saved before sending a correction.
+  bool _isSavingScan = false;
+
+  @override
+  void dispose() {
+    _feedbackBloc.close();
+    super.dispose();
+  }
+
+  bool get _canSendFeedback => _scanId != null || widget.ensureSaved != null;
+
+  Future<void> _submitFeedback(String status) async {
+    final userId = context.currentUserId;
+    var scanId = _scanId;
+    if (scanId == null) {
+      setState(() => _isSavingScan = true);
+      scanId = await widget.ensureSaved?.call();
+      if (!mounted) return;
+      setState(() => _isSavingScan = false);
+      // A failed save already shows its own message with "Coba lagi".
+      if (scanId == null) return;
+      _scanId = scanId;
+    }
+    _feedbackBloc.add(
+      FeedbackSubmitted(
+        userId: userId,
+        scanId: scanId,
+        correctStatus: FreshnessLabel.classForStatus(status),
+      ),
+    );
+  }
+
+  void _onFeedbackStateChanged(BuildContext context, FeedbackState state) {
+    if (state is! FeedbackSent && state is! FeedbackFailure) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          state is FeedbackFailure
+              ? state.message
+              : 'Terima kasih! Koreksimu sudah dikirim.',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+        ),
+        backgroundColor: state is FeedbackFailure
+            ? AppColors.rottenRed
+            : AppColors.primaryGreen,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
   void _backToHome() {
     Navigator.of(context).popUntil((route) => route.isFirst);
@@ -72,6 +146,11 @@ class _RecommendationPageState extends State<RecommendationPage> {
   }
 
   ({String freshTraits, String storageTips}) _resolveFruitGuide() {
+    final traits = widget.freshTraits;
+    final tips = widget.storageTips;
+    if (traits != null && traits.isNotEmpty && tips != null && tips.isNotEmpty) {
+      return (freshTraits: traits, storageTips: tips);
+    }
     final normalized = widget.fruitName.toLowerCase();
     if (normalized.contains('pisang') || normalized.contains('banana')) {
       return (
@@ -194,6 +273,18 @@ class _RecommendationPageState extends State<RecommendationPage> {
                         );
                       }).toList(),
                     ),
+                    if (_scanId == null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        'Hasil scan ini akan disimpan ke riwayat supaya '
+                        'koreksimu bisa dikirim.',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
@@ -201,19 +292,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
                       child: ElevatedButton(
                         onPressed: () {
                           Navigator.of(sheetContext).pop();
-                          setState(() => _feedbackSubmitted = true);
-                          ScaffoldMessenger.of(this.context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Terima kasih! Koreksi "$selectedStatus" berhasil dikirim.',
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              backgroundColor: AppColors.primaryGreen,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
+                          _submitFeedback(selectedStatus);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.yellowBanana,
@@ -228,7 +307,9 @@ class _RecommendationPageState extends State<RecommendationPage> {
                           ),
                         ),
                         child: Text(
-                          'Kirim Koreksi',
+                          _scanId == null
+                              ? 'Simpan & Kirim Koreksi'
+                              : 'Kirim Koreksi',
                           style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
@@ -379,46 +460,13 @@ class _RecommendationPageState extends State<RecommendationPage> {
                         const SizedBox(height: 12),
 
                         // 5. Tombol Umpan Balik / Laporkan Hasil Keliru (F-6)
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: OutlinedButton.icon(
-                            onPressed: _feedbackSubmitted
-                                ? null
-                                : _showFeedbackBottomSheet,
-                            icon: Icon(
-                              _feedbackSubmitted
-                                  ? Icons.check_circle_rounded
-                                  : Icons.flag_outlined,
-                              size: 19,
-                              color: _feedbackSubmitted
-                                  ? AppColors.primaryGreen
-                                  : const Color(0xFF1A1A1A),
-                            ),
-                            label: Text(
-                              _feedbackSubmitted
-                                  ? 'Koreksi Terkirim'
-                                  : 'Laporkan Hasil Keliru',
-                              style: GoogleFonts.poppins(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: _feedbackSubmitted
-                                    ? AppColors.primaryGreen
-                                    : const Color(0xFF1A1A1A),
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              side: const BorderSide(
-                                color: Color(0xFF1A1A1A),
-                                width: 1.5,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
+                        if (_canSendFeedback)
+                          BlocConsumer<FeedbackBloc, FeedbackState>(
+                            bloc: _feedbackBloc,
+                            listener: _onFeedbackStateChanged,
+                            builder: (context, feedbackState) =>
+                                _buildFeedbackButton(feedbackState),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -427,6 +475,53 @@ class _RecommendationPageState extends State<RecommendationPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFeedbackButton(FeedbackState feedbackState) {
+    final sent = feedbackState is FeedbackSent;
+    final busy = _isSavingScan || feedbackState is FeedbackSending;
+    final color = sent ? AppColors.primaryGreen : const Color(0xFF1A1A1A);
+
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton.icon(
+        onPressed: sent || busy ? null : _showFeedbackBottomSheet,
+        icon: busy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFF1A1A1A),
+                ),
+              )
+            : Icon(
+                sent ? Icons.check_circle_rounded : Icons.flag_outlined,
+                size: 19,
+                color: color,
+              ),
+        label: Text(
+          sent
+              ? 'Koreksi Terkirim'
+              : busy
+              ? 'Mengirim…'
+              : 'Laporkan Hasil Keliru',
+          style: GoogleFonts.poppins(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          side: const BorderSide(color: Color(0xFF1A1A1A), width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
       ),
     );
   }
