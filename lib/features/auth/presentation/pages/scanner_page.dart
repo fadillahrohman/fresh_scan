@@ -2,7 +2,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../scan/presentation/components/scanner_viewfinder_overlay.dart';
+
+import '../../../auth/presentation/components/scanner_viewfinder_overlay.dart';
 import 'scan_result_page.dart';
 
 class ScannerPage extends StatefulWidget {

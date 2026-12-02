@@ -20,14 +20,14 @@ class ScanSecondaryActions extends StatelessWidget {
   Widget _saveIcon() {
     if (isSaving) {
       return const SizedBox(
-        width: 22,
-        height: 22,
-        child: CircularProgressIndicator(strokeWidth: 2.6, color: Colors.white),
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
       );
     }
     return Icon(
       isSaved ? Icons.bookmark_added_rounded : Icons.bookmark_rounded,
-      size: 30,
+      size: 24,
       color: Colors.white,
     );
   }
@@ -49,14 +49,15 @@ class ScanSecondaryActions extends StatelessWidget {
             label: 'Scan Ulang',
             onPressed: onRescan,
             icon: Container(
-              width: 24,
-              height: 24,
+              width: 20,
+              height: 20,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.sync_rounded,
+                size: 14,
                 color: AppColors.primaryGreen,
               ),
             ),
@@ -92,7 +93,7 @@ class _PillActionButton extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             style: GoogleFonts.poppins(
-              fontSize: 18,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
@@ -150,7 +151,7 @@ class ScanPrimaryButton extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.poppins(
-            fontSize: 18,
+            fontSize: 15,
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
