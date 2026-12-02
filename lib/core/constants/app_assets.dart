@@ -15,7 +15,7 @@ class AppAssets {
 
   // Labels
   static const String labelAppleFresh = 'assets/illustrations/apple_fresh.png';
-  static const String labelAppleUnFresh = 'assets/illustrations/apple_ubfresh.png';
+  static const String labelAppleUnFresh = 'assets/illustrations/apple_unfresh.png';
   static const String labelBananaFresh = 'assets/illustrations/banana_fresh.png';
   static const String labelBananaUnFresh = 'assets/illustrations/banana_unfresh.png';
   static const String labelOrangeFresh = 'assets/illustrations/orange_fresh.png';

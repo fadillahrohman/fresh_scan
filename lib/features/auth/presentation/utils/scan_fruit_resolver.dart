@@ -18,6 +18,14 @@ class ScanFruitResolver {
     return isFresh ? AppAssets.labelAppleFresh : AppAssets.labelAppleUnFresh;
   }
 
+  /// Fruit card image, used as a thumbnail when a scan has no photo.
+  static String cardAsset(String fruitName) {
+    final n = fruitName.toLowerCase();
+    if (_isBanana(n)) return AppAssets.cardBanana;
+    if (_isOrange(n)) return AppAssets.cardOrang;
+    return AppAssets.cardApple;
+  }
+
   static String defaultNetworkImage(String fruitName) {
     final n = fruitName.toLowerCase();
     if (_isBanana(n)) return AppImageUrls.banana;

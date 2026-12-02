@@ -1,11 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../../core/constants/app_assets.dart';
 
 class RecentActivityTile extends StatelessWidget {
   final String title;
   final String timestamp;
   final String? imageUrl;
+
+  /// Local photo saved with the scan; used before [imageUrl].
+  final String? imagePath;
+
+  /// Shown when there is no photo or it cannot be loaded.
+  final String fallbackAsset;
   final VoidCallback onTap;
 
   const RecentActivityTile({
@@ -13,8 +22,37 @@ class RecentActivityTile extends StatelessWidget {
     required this.title,
     required this.timestamp,
     this.imageUrl,
+    this.imagePath,
+    this.fallbackAsset = AppAssets.cardOrang,
     required this.onTap,
   });
+
+  Widget _fallback() =>
+      Image.asset(fallbackAsset, width: 64, height: 52, fit: BoxFit.contain);
+
+  Widget _thumbnail() {
+    final path = imagePath;
+    if (path != null && path.isNotEmpty) {
+      return Image.file(
+        File(path),
+        width: 64,
+        height: 52,
+        fit: BoxFit.cover,
+        cacheWidth: 192,
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    }
+    if (imageUrl != null) {
+      return Image.network(
+        imageUrl!,
+        width: 64,
+        height: 52,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    }
+    return _fallback();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,34 +66,13 @@ class RecentActivityTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFF1A1A1A),
-              width: 1.6,
-            ),
+            border: Border.all(color: const Color(0xFF1A1A1A), width: 1.6),
           ),
           child: Row(
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: imageUrl != null
-                    ? Image.network(
-                        imageUrl!,
-                        width: 64,
-                        height: 52,
-                        fit: BoxFit.cover,
-                        errorBuilder:  (_, _, _) => Image.asset(
-                          AppAssets.cardOrang,
-                          width: 64,
-                          height: 52,
-                          fit: BoxFit.contain,
-                        ),
-                      )
-                    : Image.asset(
-                        AppAssets.cardOrang,
-                        width: 64,
-                        height: 52,
-                        fit: BoxFit.contain,
-                      ),
+                child: _thumbnail(),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -64,6 +81,8 @@ class RecentActivityTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,

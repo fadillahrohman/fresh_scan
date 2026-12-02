@@ -195,7 +195,9 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
   }
 
   void _navigateToResult(String imagePath) {
-    Navigator.of(context).push(
+    // Replace the scanner so "Scan Ulang" on the result page does not stack
+    // a second scanner (and camera) on top of this one.
+    Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => ScanResultPage(imagePath: imagePath)),
     );
   }
