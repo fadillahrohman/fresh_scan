@@ -7,12 +7,18 @@ class FeedbackBottomSheet extends StatefulWidget {
   final String fruitName;
   final String initialStatus;
   final ValueChanged<String> onSubmit;
+  final String submitLabel;
+
+  /// Extra line above the button, e.g. that the scan will be saved first.
+  final String? note;
 
   const FeedbackBottomSheet({
     super.key,
     required this.fruitName,
     required this.initialStatus,
     required this.onSubmit,
+    this.submitLabel = 'Kirim Koreksi',
+    this.note,
   });
 
   static Future<void> show(
@@ -20,6 +26,8 @@ class FeedbackBottomSheet extends StatefulWidget {
     required String fruitName,
     required String initialStatus,
     required ValueChanged<String> onSubmit,
+    String submitLabel = 'Kirim Koreksi',
+    String? note,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -32,6 +40,8 @@ class FeedbackBottomSheet extends StatefulWidget {
         fruitName: fruitName,
         initialStatus: initialStatus,
         onSubmit: onSubmit,
+        submitLabel: submitLabel,
+        note: note,
       ),
     );
   }
@@ -128,6 +138,17 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 );
               }).toList(),
             ),
+            if (widget.note != null) ...[
+              const SizedBox(height: 14),
+              Text(
+                widget.note!,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
@@ -150,7 +171,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                   ),
                 ),
                 child: Text(
-                  'Kirim Koreksi',
+                  widget.submitLabel,
                   style: GoogleFonts.poppins(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,

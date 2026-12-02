@@ -18,7 +18,7 @@ class HistoryRecordTile extends StatelessWidget {
     return RecentActivityTile(
       title: '${record.fruitName} • ${record.finalStatus}',
       timestamp: scanTimeLabel(record.scannedAt),
-      imagePath: record.imagePath,
+      imageUrl: record.imageUrl,
       fallbackAsset: ScanFruitResolver.cardAsset(record.fruitName),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => ScanResultPage.fromRecord(record)),

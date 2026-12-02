@@ -49,7 +49,7 @@ class HistoryPage extends StatelessWidget {
         ),
         content: Text(
           'Hasil scan ${record.fruitName} • ${record.finalStatus} akan '
-          'dihapus dari perangkat ini.',
+          'dihapus dari riwayat.',
           style: GoogleFonts.poppins(fontSize: 13.5),
         ),
         actions: [

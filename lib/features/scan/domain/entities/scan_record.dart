@@ -1,18 +1,20 @@
 import 'package:equatable/equatable.dart';
 
-/// One saved scan result, shown in the history list.
-///
-/// Field names follow the `scan_history` table in the system design so the
-/// same entity can later be filled from `GET /api/history`.
+/// One saved scan from `GET /api/history`, shown in the history list.
 class ScanRecord extends Equatable {
+  /// `scan_history.id` on the server, used for delete and feedback.
   final String id;
   final String fruitName;
 
-  /// `Segar`, `Kurang segar`, or `Busuk`.
+  /// `Segar`, `Kurang segar`, `Busuk`, `Tidak pasti`, or
+  /// `Tidak dapat ditentukan`.
   final String finalStatus;
   final int freshPercentage;
   final int rottenPercentage;
+
+  /// Description of the rule that decided [finalStatus].
   final String? reason;
+  final String? recommendation;
   final List<String> firedRules;
   final String? dominantColor;
   final double? darkSpotRatio;
@@ -20,7 +22,9 @@ class ScanRecord extends Equatable {
   final int? svmConfidence;
   final String? rfClass;
   final int? rfConfidence;
-  final String? imagePath;
+  final String? imageUrl;
+  final String? freshTraits;
+  final String? storageTips;
   final DateTime scannedAt;
 
   const ScanRecord({
@@ -32,36 +36,19 @@ class ScanRecord extends Equatable {
     required this.firedRules,
     required this.scannedAt,
     this.reason,
+    this.recommendation,
     this.dominantColor,
     this.darkSpotRatio,
     this.svmClass,
     this.svmConfidence,
     this.rfClass,
     this.rfConfidence,
-    this.imagePath,
+    this.imageUrl,
+    this.freshTraits,
+    this.storageTips,
   });
 
   bool get isFresh => finalStatus.toLowerCase() == 'segar';
-
-  ScanRecord copyWith({String? imagePath}) {
-    return ScanRecord(
-      id: id,
-      fruitName: fruitName,
-      finalStatus: finalStatus,
-      freshPercentage: freshPercentage,
-      rottenPercentage: rottenPercentage,
-      firedRules: firedRules,
-      scannedAt: scannedAt,
-      reason: reason,
-      dominantColor: dominantColor,
-      darkSpotRatio: darkSpotRatio,
-      svmClass: svmClass,
-      svmConfidence: svmConfidence,
-      rfClass: rfClass,
-      rfConfidence: rfConfidence,
-      imagePath: imagePath ?? this.imagePath,
-    );
-  }
 
   @override
   List<Object?> get props => [
@@ -71,6 +58,7 @@ class ScanRecord extends Equatable {
     freshPercentage,
     rottenPercentage,
     reason,
+    recommendation,
     firedRules,
     dominantColor,
     darkSpotRatio,
@@ -78,7 +66,9 @@ class ScanRecord extends Equatable {
     svmConfidence,
     rfClass,
     rfConfidence,
-    imagePath,
+    imageUrl,
+    freshTraits,
+    storageTips,
     scannedAt,
   ];
 }

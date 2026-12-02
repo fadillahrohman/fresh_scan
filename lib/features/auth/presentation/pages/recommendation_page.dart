@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/freshness_label.dart';
+import '../../../../injection_container.dart';
+import '../../../scan/presentation/bloc/feedback_bloc.dart';
+import '../../../scan/presentation/bloc/feedback_event.dart';
+import '../../../scan/presentation/bloc/feedback_state.dart';
+import '../utils/current_user_id.dart';
 import '../../../auth/presentation/components/feedback_bottom_sheet.dart';
 import '../../../auth/presentation/components/fruit_guide_card.dart';
 import '../../../auth/presentation/components/recommendation_action_buttons.dart';
@@ -17,6 +24,17 @@ class RecommendationPage extends StatefulWidget {
   final List<String> triggeredRules;
   final String? reasoningNote;
 
+  /// Fruit guide from the backend; the built-in guide is used when null.
+  final String? freshTraits;
+  final String? storageTips;
+
+  /// Server id of the saved scan, needed to send a correction.
+  final String? scanId;
+
+  /// Saves the scan when the user reports a wrong result before pressing
+  /// "Simpan". Returns the new scan id, or null if saving failed.
+  final Future<String?> Function()? ensureSaved;
+
   const RecommendationPage({
     super.key,
     this.fruitName = 'Apel',
@@ -24,6 +42,10 @@ class RecommendationPage extends StatefulWidget {
     this.recommendation,
     this.triggeredRules = const ['R2', 'R6'],
     this.reasoningNote,
+    this.freshTraits,
+    this.storageTips,
+    this.scanId,
+    this.ensureSaved,
   });
 
   @override
@@ -31,7 +53,19 @@ class RecommendationPage extends StatefulWidget {
 }
 
 class _RecommendationPageState extends State<RecommendationPage> {
-  bool _feedbackSubmitted = false;
+  final FeedbackBloc _feedbackBloc = sl<FeedbackBloc>();
+  late String? _scanId = widget.scanId;
+
+  /// True while the scan is being saved before sending a correction.
+  bool _isSavingScan = false;
+
+  @override
+  void dispose() {
+    _feedbackBloc.close();
+    super.dispose();
+  }
+
+  bool get _canSendFeedback => _scanId != null || widget.ensureSaved != null;
 
   bool get _isFreshStatus => widget.finalStatus.toLowerCase() == 'segar';
 
@@ -79,6 +113,14 @@ class _RecommendationPageState extends State<RecommendationPage> {
   }
 
   ({String freshTraits, String storageTips}) _resolveFruitGuide() {
+    final traits = widget.freshTraits;
+    final tips = widget.storageTips;
+    if (traits != null &&
+        traits.isNotEmpty &&
+        tips != null &&
+        tips.isNotEmpty) {
+      return (freshTraits: traits, storageTips: tips);
+    }
     final normalized = widget.fruitName.toLowerCase();
     if (normalized.contains('pisang') || normalized.contains('banana')) {
       return (
@@ -115,19 +157,51 @@ class _RecommendationPageState extends State<RecommendationPage> {
       context,
       fruitName: widget.fruitName,
       initialStatus: _isFreshStatus ? 'Busuk' : 'Segar',
-      onSubmit: (selectedStatus) {
-        setState(() => _feedbackSubmitted = true);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Terima kasih! Koreksi "$selectedStatus" berhasil dikirim.',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-            ),
-            backgroundColor: AppColors.primaryGreen,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      },
+      submitLabel: _scanId == null ? 'Simpan & Kirim Koreksi' : 'Kirim Koreksi',
+      note: _scanId == null
+          ? 'Hasil scan ini akan disimpan ke riwayat supaya koreksimu bisa '
+                'dikirim.'
+          : null,
+      onSubmit: _submitFeedback,
+    );
+  }
+
+  Future<void> _submitFeedback(String status) async {
+    final userId = context.currentUserId;
+    var scanId = _scanId;
+    if (scanId == null) {
+      setState(() => _isSavingScan = true);
+      scanId = await widget.ensureSaved?.call();
+      if (!mounted) return;
+      setState(() => _isSavingScan = false);
+      // A failed save already shows its own message with "Coba lagi".
+      if (scanId == null) return;
+      _scanId = scanId;
+    }
+    _feedbackBloc.add(
+      FeedbackSubmitted(
+        userId: userId,
+        scanId: scanId,
+        correctStatus: FreshnessLabel.classForStatus(status),
+      ),
+    );
+  }
+
+  void _onFeedbackStateChanged(BuildContext context, FeedbackState state) {
+    if (state is! FeedbackSent && state is! FeedbackFailure) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          state is FeedbackFailure
+              ? state.message
+              : 'Terima kasih! Koreksimu sudah dikirim.',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+        ),
+        backgroundColor: state is FeedbackFailure
+            ? AppColors.rottenRed
+            : AppColors.primaryGreen,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -186,10 +260,19 @@ class _RecommendationPageState extends State<RecommendationPage> {
                       content: guide.storageTips,
                     ),
                     const SizedBox(height: 24),
-                    RecommendationActionButtons(
-                      feedbackSubmitted: _feedbackSubmitted,
-                      onBackToHome: _backToHome,
-                      onReportFeedback: _openFeedbackSheet,
+                    BlocConsumer<FeedbackBloc, FeedbackState>(
+                      bloc: _feedbackBloc,
+                      listener: _onFeedbackStateChanged,
+                      builder: (context, feedbackState) =>
+                          RecommendationActionButtons(
+                            feedbackSubmitted: feedbackState is FeedbackSent,
+                            feedbackSending:
+                                _isSavingScan ||
+                                feedbackState is FeedbackSending,
+                            showFeedback: _canSendFeedback,
+                            onBackToHome: _backToHome,
+                            onReportFeedback: _openFeedbackSheet,
+                          ),
                     ),
                   ],
                 ),

@@ -13,16 +13,16 @@ class SaveScan implements UseCase<ScanRecord, SaveScanParams> {
 
   @override
   Future<Either<Failure, ScanRecord>> call(SaveScanParams params) {
-    return repository.saveScan(params.userId, params.record);
+    return repository.saveScan(params.userId, params.scanToken);
   }
 }
 
 class SaveScanParams extends Equatable {
   final String userId;
-  final ScanRecord record;
+  final String scanToken;
 
-  const SaveScanParams({required this.userId, required this.record});
+  const SaveScanParams({required this.userId, required this.scanToken});
 
   @override
-  List<Object?> get props => [userId, record];
+  List<Object?> get props => [userId, scanToken];
 }

@@ -17,6 +17,13 @@ class ScanFruitPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = imagePath;
+    if (path != null && path.startsWith('http')) {
+      return FreshoNetworkImage(
+        imageUrl: path,
+        borderRadius: 0,
+        fit: BoxFit.cover,
+      );
+    }
     if (path != null && path.isNotEmpty) {
       final file = File(path);
       if (file.existsSync()) {

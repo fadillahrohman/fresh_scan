@@ -6,6 +6,7 @@ import 'scan_fruit_photo.dart';
 import 'scan_line_overlay.dart';
 
 class ScanHeroCard extends StatelessWidget {
+  /// Local file path of a new photo, or the photo URL of a saved scan.
   final String? imagePath;
   final String fallbackImageUrl;
   final String fruitName;
