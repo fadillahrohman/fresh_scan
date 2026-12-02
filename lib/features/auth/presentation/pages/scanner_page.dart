@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -80,7 +81,8 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
       );
 
       await controller.initialize();
-      await controller.setFlashMode(FlashMode.off);
+      // Browsers (webcams) have no flash, and setting it throws there.
+      if (!kIsWeb) await controller.setFlashMode(FlashMode.off);
 
       if (!mounted) {
         await controller.dispose();

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../../../core/network/api_client.dart';
 import '../models/scan_record_model.dart';
@@ -36,10 +37,13 @@ class ScanRemoteDataSourceImpl implements ScanRemoteDataSource {
   @override
   Future<ScanResultModel> classify(String imagePath) {
     return guardedRequest(() async {
+      // XFile reads a file path on the phone and a blob URL in the browser.
+      final bytes = await XFile(imagePath).readAsBytes();
+      final name = imagePath.split(RegExp(r'[\\/]')).last;
       final form = FormData.fromMap({
-        'image': await MultipartFile.fromFile(
-          imagePath,
-          filename: imagePath.split(RegExp(r'[\\/]')).last,
+        'image': MultipartFile.fromBytes(
+          bytes,
+          filename: name.contains('.') ? name : 'photo.jpg',
         ),
       });
       final response = await dio.post<dynamic>('/classify', data: form);

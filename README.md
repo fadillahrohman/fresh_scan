@@ -16,6 +16,14 @@ flutter run
 
 Opsi `--dart-define` yang sama juga dipakai untuk `flutter build apk`.
 
+Di browser (backend di laptop yang sama, otomatis `http://localhost:5000/api`):
+
+```bash
+flutter run -d chrome
+```
+
+Di browser, login memakai popup Google dari Firebase. Kamera memakai webcam (tanpa flash), dan app ditampilkan dalam bingkai seukuran HP.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

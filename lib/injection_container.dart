@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -54,7 +55,8 @@ Future<void> init() async {
   initScan();
 
   // ---------- External ----------
-  await GoogleSignIn.instance.initialize();
+  // On the web, sign-in uses Firebase's popup instead of google_sign_in.
+  if (!kIsWeb) await GoogleSignIn.instance.initialize();
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<GoogleSignIn>(() => GoogleSignIn.instance);
   sl.registerLazySingleton<Dio>(createApiClient);

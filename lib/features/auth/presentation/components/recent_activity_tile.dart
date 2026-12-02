@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -32,7 +33,7 @@ class RecentActivityTile extends StatelessWidget {
 
   Widget _thumbnail() {
     final path = imagePath;
-    if (path != null && path.isNotEmpty) {
+    if (path != null && path.isNotEmpty && !kIsWeb) {
       return Image.file(
         File(path),
         width: 64,

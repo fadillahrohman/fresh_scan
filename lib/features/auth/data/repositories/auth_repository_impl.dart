@@ -24,7 +24,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, UserEntity?>> getCurrentUser() async {
     try {
-      return Right(remoteDataSource.getCurrentUser());
+      return Right(await remoteDataSource.getCurrentUser());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     }

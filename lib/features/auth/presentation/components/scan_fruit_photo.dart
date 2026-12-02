@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/components/fresho_network_image.dart';
@@ -17,7 +18,8 @@ class ScanFruitPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = imagePath;
-    if (path != null && path.startsWith('http')) {
+    // In the browser a picked photo is a blob: URL, so load it like a URL.
+    if (path != null && (path.startsWith('http') || kIsWeb)) {
       return FreshoNetworkImage(
         imageUrl: path,
         borderRadius: 0,

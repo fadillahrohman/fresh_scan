@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/error/exceptions.dart';
@@ -6,7 +7,7 @@ import '../models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
   Future<UserModel> signInWithGoogle();
-  UserModel? getCurrentUser();
+  Future<UserModel?> getCurrentUser();
   Future<void> signOut();
 }
 
@@ -22,6 +23,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<UserModel> signInWithGoogle() async {
     try {
+      if (kIsWeb) {
+        // google_sign_in's authenticate() is not available in the browser;
+        // Firebase opens the Google popup itself.
+        final result = await firebaseAuth.signInWithPopup(
+          GoogleAuthProvider(),
+        );
+        final user = result.user;
+        if (user == null) {
+          throw const ServerException('User data not found.');
+        }
+        return UserModel.fromFirebaseUser(user);
+      }
+
       // Open the Google account selection dialog (API v7+)
       final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
 
@@ -58,13 +72,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  UserModel? getCurrentUser() {
-    final user = firebaseAuth.currentUser;
+  Future<UserModel?> getCurrentUser() async {
+    // The first event is the restored session. In the browser currentUser is
+    // still null right after start-up, so wait for it.
+    final user = await firebaseAuth.authStateChanges().first;
     return user == null ? null : UserModel.fromFirebaseUser(user);
   }
 
   @override
   Future<void> signOut() async {
-    await Future.wait([firebaseAuth.signOut(), googleSignIn.signOut()]);
+    await Future.wait([
+      firebaseAuth.signOut(),
+      if (!kIsWeb) googleSignIn.signOut(),
+    ]);
   }
 }

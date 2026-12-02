@@ -3,10 +3,10 @@ import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../error/exceptions.dart';
 
-Dio createApiClient({String baseUrl = apiBaseUrl}) {
+Dio createApiClient({String? baseUrl}) {
   return Dio(
     BaseOptions(
-      baseUrl: baseUrl,
+      baseUrl: baseUrl ?? apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       sendTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
