@@ -75,6 +75,9 @@ class _LoginPageState extends State<LoginPage> {
           final isLoading = state is AuthLoading;
 
           return Stack(
+            // Fill the screen; otherwise the Stack shrinks to the content's
+            // width and the wave stops short of the right edge.
+            fit: StackFit.expand,
             children: [
               Positioned(
                 left: 0,
