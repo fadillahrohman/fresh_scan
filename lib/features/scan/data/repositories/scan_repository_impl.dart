@@ -25,6 +25,7 @@ class ScanRepositoryImpl implements ScanRepository {
     required String userId,
     required String scanId,
     required String correctStatus,
+    String? correctFruit,
     String? notes,
   }) async {
     try {
@@ -32,6 +33,7 @@ class ScanRepositoryImpl implements ScanRepository {
         userId: userId,
         scanId: scanId,
         correctStatus: correctStatus,
+        correctFruit: correctFruit,
         notes: notes,
       );
       return const Right(null);

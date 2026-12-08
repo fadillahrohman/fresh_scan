@@ -156,7 +156,9 @@ class _RecommendationPageState extends State<RecommendationPage> {
     FeedbackBottomSheet.show(
       context,
       fruitName: widget.fruitName,
-      initialStatus: _isFreshStatus ? 'Busuk' : 'Segar',
+      initialStatus: _isFreshStatus
+          ? 'Segar'
+          : (_isRottenStatus ? 'Busuk' : null),
       submitLabel: _scanId == null ? 'Simpan & Kirim Koreksi' : 'Kirim Koreksi',
       note: _scanId == null
           ? 'Hasil scan ini akan disimpan ke riwayat supaya koreksimu bisa '
@@ -166,7 +168,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     );
   }
 
-  Future<void> _submitFeedback(String status) async {
+  Future<void> _submitFeedback(String status, String? fruit) async {
     final userId = context.currentUserId;
     var scanId = _scanId;
     if (scanId == null) {
@@ -183,6 +185,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
         userId: userId,
         scanId: scanId,
         correctStatus: FreshnessLabel.classForStatus(status),
+        correctFruit: fruit?.toLowerCase(),
       ),
     );
   }

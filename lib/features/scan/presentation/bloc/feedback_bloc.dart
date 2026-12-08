@@ -23,6 +23,7 @@ class FeedbackBloc extends Bloc<FeedbackEvent, FeedbackState> {
         userId: event.userId,
         scanId: event.scanId,
         correctStatus: event.correctStatus,
+        correctFruit: event.correctFruit,
       ),
     );
     result.fold(

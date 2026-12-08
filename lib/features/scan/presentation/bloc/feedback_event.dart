@@ -14,12 +14,16 @@ final class FeedbackSubmitted extends FeedbackEvent {
   /// `segar`, `kurang_segar` or `busuk`.
   final String correctStatus;
 
+  /// `apel`, `jeruk` or `pisang`.
+  final String? correctFruit;
+
   const FeedbackSubmitted({
     required this.userId,
     required this.scanId,
     required this.correctStatus,
+    this.correctFruit,
   });
 
   @override
-  List<Object?> get props => [userId, scanId, correctStatus];
+  List<Object?> get props => [userId, scanId, correctStatus, correctFruit];
 }

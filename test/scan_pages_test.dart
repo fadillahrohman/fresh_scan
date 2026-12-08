@@ -137,14 +137,27 @@ void main() {
     await tester.ensureVisible(find.text('Laporkan Hasil Keliru'));
     await tester.tap(find.text('Laporkan Hasil Keliru'));
     await tester.pumpAndSettle();
+
+    // The app's own answer (Apel, Segar) is pre-selected, so sending is
+    // blocked until the user changes something.
+    final send = find.widgetWithText(ElevatedButton, 'Simpan & Kirim Koreksi');
+    expect(tester.widget<ElevatedButton>(send).onPressed, isNull);
+
+    await tester.tap(find.text('Jeruk'));
     await tester.tap(find.text('Busuk'));
     await tester.pump();
-    await tester.tap(find.text('Simpan & Kirim Koreksi'));
+    expect(tester.widget<ElevatedButton>(send).onPressed, isNotNull);
+    await tester.tap(send);
     await tester.pumpAndSettle();
 
     expect(saveCalls, 1);
     expect(remote.feedback, [
-      {'user_id': testUser.uid, 'scan_id': '42', 'correct_status': 'busuk'},
+      {
+        'user_id': testUser.uid,
+        'scan_id': '42',
+        'correct_status': 'busuk',
+        'correct_fruit': 'jeruk',
+      },
     ]);
     expect(find.text('Koreksi Terkirim'), findsOneWidget);
   });

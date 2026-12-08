@@ -12,6 +12,7 @@ abstract class ScanRepository {
     required String userId,
     required String scanId,
     required String correctStatus,
+    String? correctFruit,
     String? notes,
   });
 }
