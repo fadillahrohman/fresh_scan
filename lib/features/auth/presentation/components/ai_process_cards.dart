@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class ScanPipelineStepper extends StatelessWidget {
   final int activeStep; // 0 = CV + SVM, 1 = Random Forest, 2 = Forward Chaining
 
@@ -243,6 +245,7 @@ class _AiInferenceDetailCardState extends State<AiInferenceDetailCard> {
                         'Prediksi SVM (RBF)',
                         '${widget.svmClass} (${widget.svmConfidence}%)',
                         highlight: true,
+                        status: widget.svmClass,
                       ),
                     ],
                   ),
@@ -261,6 +264,7 @@ class _AiInferenceDetailCardState extends State<AiInferenceDetailCard> {
                         'Prediksi Random Forest',
                         '${widget.rfClass} (${widget.rfConfidence}%)',
                         highlight: true,
+                        status: widget.rfClass,
                       ),
                       const SizedBox(height: 4),
                       _buildKeyValueRow(
@@ -306,16 +310,18 @@ class _AiInferenceDetailCardState extends State<AiInferenceDetailCard> {
                               horizontal: 10,
                               vertical: 2,
                             ),
-                            decoration: const ShapeDecoration(
-                              color: Color(0xFF00BF63),
-                              shape: StadiumBorder(),
+                            decoration: ShapeDecoration(
+                              color: _statusColor(widget.finalStatus),
+                              shape: const StadiumBorder(),
                             ),
                             child: Text(
                               widget.finalStatus,
                               style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: _isUncertain(widget.finalStatus)
+                                    ? AppColors.warningText
+                                    : Colors.white,
                               ),
                             ),
                           ),
@@ -415,10 +421,32 @@ class _AiInferenceDetailCardState extends State<AiInferenceDetailCard> {
     );
   }
 
+  // Segar is green and Busuk red, as in the condition bars; anything else
+  // (Tidak pasti, Tidak dapat ditentukan) is amber.
+  static bool _isUncertain(String status) {
+    final s = status.toLowerCase();
+    return s != 'segar' && s != 'busuk';
+  }
+
+  static Color _statusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'segar':
+        return AppColors.primaryGreen;
+      case 'busuk':
+        return AppColors.rottenRed;
+      default:
+        return AppColors.warningAmber;
+    }
+  }
+
+  static Color _statusTextColor(String status) =>
+      _isUncertain(status) ? AppColors.warningText : _statusColor(status);
+
   Widget _buildKeyValueRow(
     String label,
     String value, {
     bool highlight = false,
+    String? status,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -436,9 +464,11 @@ class _AiInferenceDetailCardState extends State<AiInferenceDetailCard> {
           style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
-            color: highlight
-                ? const Color(0xFF00BF63)
-                : const Color(0xFF1A1A1A),
+            color: !highlight
+                ? const Color(0xFF1A1A1A)
+                : (status == null
+                      ? AppColors.primaryGreen
+                      : _statusTextColor(status)),
           ),
         ),
       ],

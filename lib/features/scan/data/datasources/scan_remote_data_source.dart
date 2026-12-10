@@ -20,11 +20,12 @@ abstract class ScanRemoteDataSource {
   Future<void> deleteScan(String userId, String scanId);
 
   /// `POST /api/feedback`. [correctStatus] is `segar`, `kurang_segar` or
-  /// `busuk`.
+  /// `busuk`; [correctFruit] is `apel`, `jeruk` or `pisang`.
   Future<void> sendFeedback({
     required String userId,
     required String scanId,
     required String correctStatus,
+    String? correctFruit,
     String? notes,
   });
 }
@@ -95,6 +96,7 @@ class ScanRemoteDataSourceImpl implements ScanRemoteDataSource {
     required String userId,
     required String scanId,
     required String correctStatus,
+    String? correctFruit,
     String? notes,
   }) {
     return guardedRequest(() async {
@@ -104,6 +106,7 @@ class ScanRemoteDataSourceImpl implements ScanRemoteDataSource {
           'scan_id': int.parse(scanId),
           'user_id': userId,
           'correct_status': correctStatus,
+          'correct_fruit': ?correctFruit,
           'notes': ?notes,
         },
       );

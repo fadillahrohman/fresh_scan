@@ -159,6 +159,7 @@ void main() {
           userId: 'u1',
           scanId: '8',
           correctStatus: 'busuk',
+          correctFruit: 'jeruk',
         );
 
         final [get, save, delete, feedback] = adapter.requests;
@@ -170,6 +171,7 @@ void main() {
           'scan_id': 8,
           'user_id': 'u1',
           'correct_status': 'busuk',
+          'correct_fruit': 'jeruk',
         });
       },
     );

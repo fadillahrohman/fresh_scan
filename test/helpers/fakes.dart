@@ -150,6 +150,7 @@ class FakeScanRemoteDataSource implements ScanRemoteDataSource {
     required String userId,
     required String scanId,
     required String correctStatus,
+    String? correctFruit,
     String? notes,
   }) async {
     final error = feedbackError;
@@ -158,6 +159,7 @@ class FakeScanRemoteDataSource implements ScanRemoteDataSource {
       'user_id': userId,
       'scan_id': scanId,
       'correct_status': correctStatus,
+      'correct_fruit': ?correctFruit,
     });
   }
 }
