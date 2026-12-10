@@ -6,19 +6,19 @@ import '../theme/app_colors.dart';
 /// Card for empty and error states: an icon, a short title, a message and
 /// an optional action button (e.g. "Coba Lagi" or "Mulai Scan").
 class StateMessageCard extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final Color iconColor;
   final Color iconBackground;
   final String title;
-  final String message;
+  final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   const StateMessageCard({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
-    required this.message,
+    this.message,
     this.iconColor = AppColors.primaryGreen,
     this.iconBackground = const Color(0xFFD6F5E3),
     this.actionLabel,
@@ -47,49 +47,53 @@ class StateMessageCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: iconBackground,
-              shape: BoxShape.circle,
+          if (icon != null) ...[
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: iconBackground,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: iconColor, size: 28),
             ),
-            child: Icon(icon, color: iconColor, size: 28),
-          ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
+          ],
           Text(
             title,
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
-              fontSize: 15.5,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF1A1A1A),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 12.5,
-              height: 1.45,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
+          if (message != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              message!,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 11.5,
+                height: 1.45,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
+          ],
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 14),
             SizedBox(
-              height: 42,
+              height: 36,
               child: ElevatedButton(
                 onPressed: onAction,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryGreen,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     side: const BorderSide(
                       color: Color(0xFF1A1A1A),
                       width: 1.5,
@@ -99,7 +103,7 @@ class StateMessageCard extends StatelessWidget {
                 child: Text(
                   actionLabel!,
                   style: GoogleFonts.poppins(
-                    fontSize: 14,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

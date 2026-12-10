@@ -81,6 +81,25 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
               ),
             ),
             const SizedBox(height: 18),
+            if (widget.note != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F2F2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  widget.note!,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(
               'Laporkan Hasil Keliru',
               style: GoogleFonts.poppins(
@@ -138,17 +157,6 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 );
               }).toList(),
             ),
-            if (widget.note != null) ...[
-              const SizedBox(height: 14),
-              Text(
-                widget.note!,
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,

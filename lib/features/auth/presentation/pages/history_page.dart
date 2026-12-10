@@ -158,11 +158,8 @@ class HistoryPage extends StatelessWidget {
     if (state.records.isEmpty) {
       return [
         StateMessageCard(
-          icon: Icons.history_rounded,
           title: 'Belum ada riwayat',
-          message:
-              'Scan buah, lalu tekan "Simpan" di halaman hasil. '
-              'Hasilnya akan muncul di sini.',
+          message: 'Scan buah dan simpan hasilnya di sini.', 
           actionLabel: 'Mulai Scan',
           onAction: () => _openScanner(context),
         ),

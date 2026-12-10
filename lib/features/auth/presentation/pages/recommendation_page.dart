@@ -159,8 +159,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
       initialStatus: _isFreshStatus ? 'Busuk' : 'Segar',
       submitLabel: _scanId == null ? 'Simpan & Kirim Koreksi' : 'Kirim Koreksi',
       note: _scanId == null
-          ? 'Hasil scan ini akan disimpan ke riwayat supaya koreksimu bisa '
-                'dikirim.'
+          ? 'Scan disimpan ke riwayat sebelum koreksi dikirim.'
           : null,
       onSubmit: _submitFeedback,
     );

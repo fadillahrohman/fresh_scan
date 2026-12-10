@@ -28,9 +28,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
-  /// How many saved scans the home page shows under "Aktivitas terakhir".
-  static const int _recentCount = 3;
-
   @override
   void initState() {
     super.initState();
@@ -76,23 +73,13 @@ class _HomePageState extends State<HomePage> {
     if (state is! HistoryLoaded) return const SkeletonTile();
 
     if (state.records.isEmpty) {
-      return const StateMessageCard(
-        icon: Icons.eco_rounded,
+      return StateMessageCard(
         title: 'Belum ada aktivitas',
-        message:
-            'Scan buah pertamamu, lalu simpan hasilnya agar muncul di sini.',
+        message: 'Scan buah, pilih opsi mulai scan.',
       );
     }
 
-    final recent = state.records.take(_recentCount).toList();
-    return Column(
-      children: [
-        for (var i = 0; i < recent.length; i++) ...[
-          if (i > 0) const SizedBox(height: 12),
-          HistoryRecordTile(record: recent[i]),
-        ],
-      ],
-    );
+    return HistoryRecordTile(record: state.records.first);
   }
 
   Widget _buildBerandaContent(BuildContext context) {
