@@ -4,23 +4,19 @@ A new Flutter project.
 
 ## Menghubungkan ke backend
 
-Aplikasi memanggil backend Flask ([backend-fresh-scan](https://github.com/Bintang1213/backend-fresh-scan)) untuk scan, riwayat, dan koreksi. Alamatnya diatur saat menjalankan app:
+Aplikasi memanggil backend ([backend-fresh-scan](https://github.com/Bintang1213/backend-fresh-scan)) untuk scan, riwayat, dan koreksi. Secara default, semua platform memakai `https://server-fresh-scan.vercel.app/api`.
+
+Untuk memakai backend lain, atur `API_BASE_URL` saat menjalankan app:
 
 ```bash
-# HP fisik: HP dan laptop di Wi-Fi yang sama, pakai IP laptop
+# Contoh backend lokal untuk HP fisik: HP dan laptop di Wi-Fi yang sama
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5000/api
 
-# Emulator Android: tanpa --dart-define, otomatis http://10.0.2.2:5000/api
-flutter run
+# Default memakai backend Vercel
+flutter run -d chrome
 ```
 
 Opsi `--dart-define` yang sama juga dipakai untuk `flutter build apk`.
-
-Di browser (backend di laptop yang sama, otomatis `http://localhost:5000/api`):
-
-```bash
-flutter run -d chrome
-```
 
 Di browser, login memakai popup Google dari Firebase. Kamera memakai webcam (tanpa flash), dan app ditampilkan dalam bingkai seukuran HP.
 
