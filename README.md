@@ -20,6 +20,17 @@ Opsi `--dart-define` yang sama juga dipakai untuk `flutter build apk`.
 
 Di browser, login memakai popup Google dari Firebase. Kamera memakai webcam (tanpa flash), dan app ditampilkan dalam bingkai seukuran HP.
 
+## CI/CD Android
+
+GitHub Actions menjalankan `flutter analyze` dan `flutter test` saat pull request atau push ke `main`. Untuk membuat APK dan menerbitkannya sebagai GitHub Release, push tag versi dengan format `vX.Y.Z`:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Setelah workflow berhasil, unduh APK dari bagian **Assets** pada GitHub Release tersebut. APK saat ini menggunakan debug signing; untuk memperbarui aplikasi tanpa uninstall versi sebelumnya, siapkan keystore produksi dan simpan kredensialnya di GitHub Actions Secrets.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
