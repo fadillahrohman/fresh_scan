@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "781356132381-npdcuemn2og0nvl3t4ij593c1hhamabb.apps.googleusercontent.com",
+          "client_id": "781356132381-hu8jlqh0hqlqrs6u6jv56rpkrsk89n94.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.fresh_scan",
-            "certificate_hash": "c910486943c935b9552ff4ee7eb4f827ae6ec7c5"
+            "certificate_hash": "6f03beb86b11bb17a8cf361f575e4350f38d752f"
           }
         },
         {
